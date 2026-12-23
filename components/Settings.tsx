@@ -1,4 +1,7 @@
 "use client";
+import { Capacitor } from "@capacitor/core";
+import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
 import { useRef, useState } from "react";
 import { COMPONENT_LABEL, DEFAULT_SETTINGS } from "@/lib/config";
 import { readData, same, scaleError, weightsError } from "@/lib/data";
@@ -64,7 +67,9 @@ export default function Settings() {
             }}>Đăng xuất</button>
           </>
         ) : (
-          <Note tone="warn">Dữ liệu chỉ nằm trên trình duyệt của máy này. Xóa dữ liệu Safari là mất, và Safari có thể tự xóa nếu lâu không mở. Hãy xuất file sao lưu thường xuyên cho tới khi gắn Supabase.</Note>
+          <Note tone="warn">{Capacitor.isNativePlatform()
+            ? "Dữ liệu chỉ nằm trong app trên máy này. Gỡ app hoặc xóa dữ liệu app là mất. Hãy xuất file sao lưu thường xuyên."
+            : "Dữ liệu chỉ nằm trên trình duyệt của máy này. Xóa dữ liệu Safari là mất, và Safari có thể tự xóa nếu lâu không mở. Hãy xuất file sao lưu thường xuyên cho tới khi gắn Supabase."}</Note>
         )}
       </section>
     </>
@@ -74,11 +79,25 @@ export default function Settings() {
 function Backup({ data, replace }: { data: Data; replace: (d: Data) => void }) {
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<{ bad: boolean; text: string } | null>(null);
-  const save = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const save = async () => {
+    setMsg(null);
+    const text = JSON.stringify(data, null, 2);
+    const name = `so-diem-${new Date().toLocaleDateString("sv")}.json`;
+    if (Capacitor.isNativePlatform()) {
+      // WebView của Android không tải file xuống được, nên mở bảng Chia sẻ để lưu vào Drive, Tệp...
+      try {
+        const { uri } = await Filesystem.writeFile({ path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });
+        await Share.share({ title: name, files: [uri] });
+      } catch (e) {
+        const m = e instanceof Error ? e.message : String(e);
+        if (!/cancel/i.test(m)) setMsg({ bad: true, text: `Chưa xuất được file: ${m}` });
+      }
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `so-diem-${new Date().toLocaleDateString("sv")}.json`;
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };

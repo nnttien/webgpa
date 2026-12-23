@@ -6,3 +6,8 @@ node_modules
 next-env.d.ts
 .vercel
 .DS_Store
+
+out
+*.keystore
+*.jks
+*.apk

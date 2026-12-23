@@ -39,3 +39,14 @@ Kỳ 2, 2025–2026;MON03;Giáo dục thể chất;1;;;;;x
 ## Phát triển
 
 `npm install`, `npm run dev`, `npm test`, `npm run build`. Công thức nằm ở `lib/grade.ts` và `lib/gpa.ts`, giá trị mặc định ở `lib/config.ts`.
+
+## App Android (APK)
+
+App đóng gói sẵn toàn bộ web nên mở được khi không có mạng. Dữ liệu trong app tách riêng với bản web trên trình duyệt, trừ khi cả hai cùng đăng nhập Supabase.
+
+Build lại (cần JDK 21, Android SDK 36, Node 22):
+
+1. Tăng `versionCode` và `versionName` trong `android/app/build.gradle`.
+2. Đặt `SODIEM_KEYSTORE` (đường dẫn khóa ký) và `SODIEM_KEYSTORE_PASSWORD`. Khóa không nằm trong repo; phải dùng đúng khóa cũ thì Android mới cho cài đè và giữ dữ liệu.
+3. Muốn app đăng nhập Supabase thì đặt thêm hai biến trong `.env.example`.
+4. `npm run android:sync`, rồi `cd android && ./gradlew assembleRelease`.

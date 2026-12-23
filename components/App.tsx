@@ -1,6 +1,7 @@
 "use client";
+import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from "@capacitor/core";
 import dynamic from "next/dynamic";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { cumulative, gpaOf } from "@/lib/gpa";
 import { rankOf } from "@/lib/grade";
 import { supabase } from "@/lib/remote";
@@ -48,6 +49,10 @@ function Main() {
   const [tab, setTab] = useState<Tab>("real");
   const sum = cumulative(data);
   const gpa = gpaOf(sum);
+  useEffect(() => {
+    // Đầu trang màu xanh đậm nên chữ trên thanh trạng thái Android phải sáng.
+    if (Capacitor.isNativePlatform()) void SystemBars.setStyle({ style: SystemBarsStyle.Dark, bar: SystemBarType.StatusBar });
+  }, []);
   const go = (t: Tab) => { setTab(t); window.scrollTo(0, 0); };
   return (
     <div className="mx-auto max-w-2xl pb-28">
